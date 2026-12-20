@@ -4,6 +4,28 @@
 
 CineMatchDB organizes movie metadata, ratings, genres and credits for SQL-based content discovery. The project uses the [Netflix 2021 dataset](https://www.kaggle.com/datasets/syedmubarak/netflix-dataset-latest-2021).
 
+## Try a two-row credit example
+
+Run once against a new local database with PostgreSQL client tools. The example rolls back its records.
+
+```bash
+createdb cinematch_demo
+psql -X -v ON_ERROR_STOP=1 -d cinematch_demo -f create.sql
+```
+
+```sql
+BEGIN;
+INSERT INTO Movies_Table (moviesID, Title) VALUES (1, 'First light'), (2, 'North');
+INSERT INTO Person (personID, name) VALUES (1, 'Example actor');
+INSERT INTO MovieActor VALUES (1, 1), (2, 1);
+SELECT p.name, count(*) AS films
+FROM Person p JOIN MovieActor a USING (personID)
+GROUP BY p.personID, p.name;
+ROLLBACK;
+```
+
+Expected result on an empty schema is one actor with two films. A second copy of the same movie and actor pair violates the composite key.
+
 ## Database architecture
 
 ```mermaid
@@ -84,6 +106,6 @@ LIMIT 10;
 
 ## Limitations
 
-The actor and writer junction tables support many-to-many relationships. However, some descriptive fields remain duplicated or multi-valued, so full BCNF is not established by the schema alone. The public root contains no Streamlit application or benchmark report; runtime recommendation performance and index improvements are not independently verified. Setup was not executed during documentation review.
+The actor and writer junction tables support many-to-many relationships. However, some descriptive fields remain duplicated or multi-valued, so full BCNF is not established by the schema alone. The public root contains no Streamlit application or benchmark report; runtime recommendation performance and index improvements are not independently verified. The seven table definitions were applied to a disposable PostgreSQL 16 database.
 
-**Author:** [Lokesh Kanna Rajaram](https://github.com/Lokeshkanna7)
+[Lokesh Kanna Rajaram](https://github.com/Lokeshkanna7) · [LinkedIn](https://www.linkedin.com/in/lokeshkannarajaram/) · [Portfolio](https://lokeshkanna7.github.io/Lokesh-kanna-rajaram/)
